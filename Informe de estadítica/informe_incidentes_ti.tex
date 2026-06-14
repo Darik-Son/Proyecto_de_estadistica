@@ -1,0 +1,639 @@
+
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Tinos}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{geometry}
+\geometry{top=3cm,left=3cm,right=2cm,bottom=2cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{ragged2e}
+\usepackage{caption}
+\usepackage{indentfirst}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{seqsplit}
+\usepackage{hanging}
+
+\sloppy
+\emergencystretch=4em
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+\setlength{\headheight}{15pt}
+
+\captionsetup[table]{position=above,justification=justified,singlelinecheck=false,font=small,labelfont=bf}
+\captionsetup[figure]{position=below,justification=justified,singlelinecheck=false,font=small,labelfont=bf}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\contentsname}{ÍNDICE}
+\renewcommand{\listtablename}{ÍNDICE DE TABLAS}
+\renewcommand{\listfigurename}{ÍNDICE DE FIGURAS}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\titleformat{\section}{\normalfont\bfseries\centering\MakeUppercase}{\thesection.}{1em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries}{\thesubsubsection.}{0.6em}{}
+
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  breakatwhitespace=false,
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\newcommand{\fuente}{\begin{flushleft}\footnotesize Fuente: elaboración propia a partir de la muestra analizada.\end{flushleft}}
+\newcommand{\anotatabla}[1]{\begin{flushleft}\footnotesize Nota: #1\end{flushleft}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\bfseries\fontsize{16}{18}\selectfont UNIVERSIDAD NACIONAL AGRARIA DE LA SELVA\\[0.2cm]}
+{\bfseries\fontsize{14}{16}\selectfont FACULTAD DE INGENIERÍA EN INFORMÁTICA Y SISTEMAS\\[0.2cm]}
+{\bfseries\fontsize{13}{15}\selectfont ESCUELA PROFESIONAL DE INGENIERÍA EN INFORMÁTICA Y SISTEMAS\\[0.8cm]}
+
+\begin{minipage}{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{unas_insignia_oficial.png}\\[-0.1cm]
+{\scriptsize Universidad Nacional Agraria de la Selva}
+\end{minipage}
+\hfill
+\begin{minipage}{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{fiis_insignia_oficial.png}\\[-0.1cm]
+{\scriptsize Facultad de Ingeniería en Informática y Sistemas}
+\end{minipage}
+
+\vspace{1.5cm}
+{\bfseries\fontsize{14}{16}\selectfont ANÁLISIS ESTADÍSTICO DE INCIDENTES INFORMÁTICOS EN LA GESTIÓN DE SERVICIOS DE TI\\[2.0cm]}
+
+\begin{flushleft}
+\hspace{2cm}\textbf{Autor:} Enrique Debarbiere, Darikson Anyelo\\[0.3cm]
+\hspace{2cm}\textbf{Curso:} Estadística y Probabilidades\\[0.3cm]
+\hspace{2cm}\textbf{Docente:} Ing. Wilmer J. Bermúdez Pino
+\end{flushleft}
+
+\vfill
+
+{\bfseries Tingo María - Perú\\ Junio de 2026}
+\end{titlepage}
+
+\thispagestyle{empty}
+\section*{RESUMEN}
+El presente informe desarrolla un análisis estadístico descriptivo de incidentes informáticos registrados en un sistema de gestión de servicios de tecnologías de la información. Se utilizó el conjunto de datos \textit{Incident management process enriched event log}, obtenido del UCI Machine Learning Repository. Debido a que la base original corresponde a un registro de eventos, primero se consolidaron los registros mediante el identificador \texttt{number} para trabajar con incidentes únicos. Posteriormente, se seleccionó una muestra de 400 incidentes mediante muestreo aleatorio simple. Las variables analizadas fueron \texttt{priority}, \texttt{reassignment\_count} y \texttt{tiempo\_resolucion\_horas}. Para las dos primeras variables se utilizaron 400 registros; para el tiempo de resolución se trabajó con 373 registros válidos, debido a valores faltantes en \texttt{resolved\_at}. El análisis incluyó tablas de frecuencia, gráficos estadísticos, medidas de tendencia central, dispersión y forma. Los resultados permiten describir la distribución de prioridades, el comportamiento de las reasignaciones y la variabilidad del tiempo de resolución de incidentes.
+
+\noindent\textbf{Palabras clave:} estadística descriptiva, gestión de incidentes, muestra aleatoria, reasignación, tiempo de resolución.
+
+\clearpage
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\thispagestyle{empty}
+\listoftables
+\clearpage
+\thispagestyle{empty}
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{INTRODUCCIÓN}
+En la actualidad, la gestión de servicios de tecnologías de la información constituye un componente fundamental para garantizar la continuidad operativa de las organizaciones. Los incidentes informáticos representan eventos que interrumpen o reducen la calidad normal de un servicio, por lo que su registro, clasificación y resolución permiten evaluar el desempeño de los procesos de soporte técnico.
+
+El presente trabajo se centra en el análisis estadístico de incidentes informáticos registrados en un sistema de gestión de servicios TI. Para ello, se utilizó el conjunto de datos público \textit{Incident management process enriched event log}, disponible en el UCI Machine Learning Repository. Dicho conjunto fue extraído del sistema de auditoría de una instancia de ServiceNow utilizada por una empresa de tecnologías de la información y contiene información anonimizada sobre eventos de incidentes (Amaral et al., 2019).
+
+A diferencia de una investigación basada en datos primarios recolectados mediante encuestas o mediciones directas, este estudio utiliza datos secundarios previamente registrados en una plataforma de gestión de incidentes. El conjunto contiene eventos asociados al ciclo de atención de incidentes, tales como apertura, actualización, reasignación, resolución y cierre.
+
+El análisis se orienta a estudiar tres variables principales: la prioridad del incidente, el número de reasignaciones y el tiempo de resolución. Estas variables permiten aplicar herramientas de estadística descriptiva, tales como tablas de frecuencia, gráficos, medidas de tendencia central, medidas de dispersión y medidas de forma.
+
+Debido a que el archivo original contiene múltiples eventos por cada incidente, fue necesario realizar un procesamiento inicial para consolidar los registros y trabajar con incidentes únicos. Posteriormente, se aplicó un muestreo aleatorio simple sobre la base consolidada, considerando que todos los incidentes tenían la misma probabilidad de formar parte de la muestra.
+
+\subsection{Objetivo principal}
+Analizar estadísticamente los incidentes informáticos registrados en un sistema de gestión de servicios TI, considerando la prioridad, el número de reasignaciones y el tiempo de resolución.
+
+\subsection{Objetivos específicos}
+\begin{itemize}[leftmargin=1.2cm]
+    \item Identificar la estructura original del conjunto de datos y las variables relevantes para el análisis estadístico.
+    \item Consolidar el conjunto de datos original de eventos en una base de incidentes informáticos únicos.
+    \item Clasificar las variables seleccionadas según su naturaleza estadística.
+    \item Determinar el tamaño de muestra a partir de la población de incidentes únicos.
+    \item Aplicar un muestreo aleatorio simple para seleccionar la muestra de incidentes informáticos únicos.
+    \item Elaborar tablas de frecuencia, gráficos y medidas de resumen a partir de la muestra seleccionada.
+\end{itemize}
+
+\section{REVISIÓN DE LITERATURA}
+\subsection{Datos secundarios y registros de eventos}
+Los datos secundarios son aquellos que ya fueron recolectados por una fuente previa y que pueden ser reutilizados para fines de análisis, investigación o aprendizaje. En este estudio, el conjunto de datos proviene de un repositorio académico y no de una recolección directa del investigador. El UCI Machine Learning Repository describe el conjunto \textit{Incident management process enriched event log} como un registro multivariado y secuencial de eventos de gestión de incidentes, con 141 712 eventos, 24 918 incidentes y 36 atributos (Amaral et al., 2019).
+
+Un registro de eventos no equivale necesariamente a una base de casos únicos, debido a que un mismo incidente puede generar múltiples filas conforme avanza su ciclo de vida. Por ello, el tratamiento estadístico debe definir previamente la unidad de análisis. En esta investigación se eligió el incidente informático único, identificado mediante la variable \texttt{number}, para evitar que las actualizaciones de un mismo caso distorsionen las frecuencias y medidas obtenidas.
+
+\subsection{Gestión de incidentes de tecnologías de la información}
+La gestión de incidentes es un proceso orientado a responder y corregir eventos no planificados que pueden afectar la calidad o continuidad de un servicio tecnológico. IBM (s. f.) señala que la gestión de incidentes busca identificar y corregir problemas manteniendo el servicio normal y minimizando el impacto en el negocio. De manera complementaria, NIST plantea que la respuesta a incidentes es una capacidad relevante dentro de los programas de tecnologías de la información, ya que requiere planificación, análisis de datos relacionados con incidentes y determinación de respuestas apropiadas (Cichonski et al., 2012).
+
+En un entorno de mesa de ayuda o soporte técnico, cada incidente suele registrar información sobre su apertura, estado, responsable, prioridad, reasignaciones y cierre. Estos atributos permiten evaluar patrones del proceso de atención y facilitan la identificación de incidentes frecuentes, casos complejos o demoras en la resolución.
+
+\subsection{Variables del proceso de incidentes}
+La variable \texttt{priority} representa el nivel de prioridad asignado al incidente. En plataformas de gestión de servicios como ServiceNow, la prioridad suele calcularse a partir de la combinación entre impacto y urgencia; el impacto mide el efecto sobre los procesos de negocio, la urgencia mide cuánto puede demorarse la resolución antes de generar impacto significativo y la prioridad identifica qué tan rápido debe atenderse la tarea (ServiceNow, 2025).
+
+La variable \texttt{reassignment\_count} mide el número de veces que un incidente cambió de grupo de soporte o analista responsable. De acuerdo con la descripción del conjunto de datos, este atributo representa la cantidad de veces en que el grupo o el analista de soporte fue cambiado durante el ciclo del incidente (Amaral et al., 2019). Desde el punto de vista operativo, valores altos pueden reflejar mayor complejidad, errores de clasificación inicial o necesidad de participación de varias áreas técnicas.
+
+La variable \texttt{tiempo\_resolucion\_horas} fue construida para este informe a partir de la diferencia entre \texttt{resolved\_at} y \texttt{opened\_at}. Su interpretación se relaciona con el tiempo transcurrido desde la apertura del incidente hasta su resolución. Esta variable es relevante porque permite observar si los incidentes se resuelven principalmente en periodos cortos o si existen casos prolongados que podrían afectar la continuidad del servicio.
+
+\subsection{Estadística descriptiva aplicada}
+La estadística descriptiva permite organizar, resumir y representar datos con el propósito de facilitar su interpretación. OpenStax (2023a) considera que medidas como la media, mediana y moda son estadísticas calculadas sobre una muestra; asimismo, OpenStax (2023b) explica que la varianza y la desviación estándar permiten evaluar la dispersión de los datos. Para el análisis de forma, el NIST/SEMATECH e-Handbook incluye medidas como asimetría y curtosis dentro de las técnicas cuantitativas de análisis estadístico (NIST/SEMATECH, s. f.).
+
+\subsubsection{Frecuencias}
+La frecuencia absoluta se representa como $f_i$ y expresa la cantidad de observaciones que pertenecen a una categoría, valor o intervalo. La frecuencia acumulada se calcula como:
+\begin{equation}
+F_i = \sum_{j=1}^i f_j
+\end{equation}
+La frecuencia relativa se obtiene mediante:
+\begin{equation}
+h_i = \frac{f_i}{n}
+\end{equation}
+La frecuencia relativa acumulada se expresa como:
+\begin{equation}
+H_i = \sum_{j=1}^i h_j
+\end{equation}
+La frecuencia porcentual y el porcentaje acumulado se calculan mediante:
+\begin{equation}
+h_i\% = h_i \times 100
+\end{equation}
+\begin{equation}
+H_i\% = H_i \times 100
+\end{equation}
+
+\subsubsection{Intervalos para datos agrupados}
+Para variables cuantitativas con muchos valores, los datos pueden agruparse en intervalos. Una forma usual de estimar el número de clases es la regla de Sturges:
+\begin{equation}
+k = 1 + 3,322 \log_{10}(n)
+\end{equation}
+El rango se calcula como:
+\begin{equation}
+R = X_{\max} - X_{\min}
+\end{equation}
+La amplitud de clase se obtiene mediante:
+\begin{equation}
+C = \frac{R}{k}
+\end{equation}
+La marca de clase se calcula como:
+\begin{equation}
+X_i = \frac{L_i + L_s}{2}
+\end{equation}
+Donde $L_i$ es el límite inferior del intervalo y $L_s$ es el límite superior.
+
+\subsubsection{Medidas de tendencia central}
+Para datos sin agrupar, la media aritmética se calcula mediante:
+\begin{equation}
+\bar{x} = \frac{\sum x_i}{n}
+\end{equation}
+Para datos agrupados se utiliza:
+\begin{equation}
+\bar{x} = \frac{\sum f_i X_i}{n}
+\end{equation}
+La mediana para datos sin agrupar es el valor central de los datos ordenados. Para datos agrupados se calcula como:
+\begin{equation}
+Me = L_i + \left(\frac{\frac{n}{2} - F_{i-1}}{f_i}\right) C
+\end{equation}
+La moda para datos agrupados se obtiene mediante:
+\begin{equation}
+Mo = L_i + \left(\frac{d_1}{d_1+d_2}\right) C
+\end{equation}
+Donde:
+\begin{equation}
+d_1 = f_m - f_{m-1}
+\end{equation}
+\begin{equation}
+d_2 = f_m - f_{m+1}
+\end{equation}
+
+\subsubsection{Medias especiales}
+La media geométrica para datos sin agrupar se calcula como:
+\begin{equation}
+G = \sqrt[n]{x_1x_2x_3 \cdots x_n}
+\end{equation}
+Para datos agrupados se expresa como:
+\begin{equation}
+G = \exp\left(\frac{\sum f_i \ln(X_i)}{n}\right)
+\end{equation}
+La media armónica para datos sin agrupar se calcula mediante:
+\begin{equation}
+H = \frac{n}{\sum \frac{1}{x_i}}
+\end{equation}
+Para datos agrupados se obtiene con:
+\begin{equation}
+H = \frac{n}{\sum \frac{f_i}{X_i}}
+\end{equation}
+En este informe, las medias geométrica y armónica se calcularon únicamente con valores positivos, debido a que no son apropiadas cuando existen valores iguales a cero.
+
+\subsubsection{Medidas de dispersión}
+La varianza muestral para datos sin agrupar se calcula como:
+\begin{equation}
+s^2 = \frac{\sum (x_i - \bar{x})^2}{n-1}
+\end{equation}
+Para datos agrupados se utiliza:
+\begin{equation}
+s^2 = \frac{\sum f_i (X_i - \bar{x})^2}{n-1}
+\end{equation}
+La desviación estándar se obtiene mediante:
+\begin{equation}
+s = \sqrt{s^2}
+\end{equation}
+El coeficiente de variación se calcula con:
+\begin{equation}
+CV = \frac{s}{\bar{x}} \times 100
+\end{equation}
+
+\subsubsection{Medidas de forma}
+La asimetría permite evaluar el grado de simetría de la distribución. A partir de los momentos centrales, se puede expresar como:
+\begin{equation}
+g_1 = \frac{m_3}{m_2^{3/2}}
+\end{equation}
+La curtosis de Fisher mide el grado de concentración o peso de las colas de la distribución en comparación con la distribución normal:
+\begin{equation}
+g_2 = \frac{m_4}{m_2^2} - 3
+\end{equation}
+Donde el momento central de orden $r$ para datos sin agrupar se define como:
+\begin{equation}
+m_r = \frac{1}{n}\sum (x_i - \bar{x})^r
+\end{equation}
+Para datos agrupados se expresa como:
+\begin{equation}
+m_r = \frac{1}{n}\sum f_i (X_i - \bar{x})^r
+\end{equation}
+
+\section{MATERIALES Y MÉTODOS}
+\subsection{Tipo y diseño de investigación}
+El estudio es de enfoque cuantitativo, de tipo descriptivo y de diseño no experimental. Es cuantitativo porque analiza variables expresadas mediante categorías ordenadas y valores numéricos; es descriptivo porque caracteriza el comportamiento de los incidentes informáticos mediante frecuencias, porcentajes y medidas estadísticas; y es no experimental porque no se manipulan las variables, sino que se analizan datos previamente registrados.
+
+\subsection{Unidad de análisis}
+La unidad de análisis está conformada por cada incidente informático único identificado mediante la variable \texttt{number}. Esta decisión se tomó porque el archivo original corresponde a un registro de eventos, donde un mismo incidente puede aparecer varias veces debido a actualizaciones realizadas durante su ciclo de atención.
+\begin{equation}
+\text{Unidad de análisis} = \text{incidente informático único}
+\end{equation}
+
+\subsection{Fuente del conjunto de datos}
+El conjunto de datos utilizado fue obtenido del UCI Machine Learning Repository, específicamente del conjunto \textit{Incident management process enriched event log}. La base original contiene 141 712 registros de eventos, 24 918 incidentes y 36 atributos. La información se encuentra anonimizada, por lo que puede ser utilizada con fines académicos y de investigación.
+
+\subsection{Procesamiento inicial: consolidación de incidentes únicos}
+Debido a que el conjunto de datos original contiene múltiples eventos por incidente, se realizó una consolidación utilizando la variable \texttt{number}, la cual identifica de manera única a cada incidente informático. Para las fechas principales se consideró la fecha inicial de apertura, \texttt{opened\_at}, y la fecha final de resolución, \texttt{resolved\_at}, o cierre, \texttt{closed\_at}. Para las variables de conteo se conservó el valor máximo registrado, debido a que representan acumulados durante el ciclo de vida del incidente.
+\begin{equation}
+I_u = \{number_1, number_2, number_3, \ldots, number_n\}
+\end{equation}
+Donde $I_u$ representa el conjunto de incidentes únicos identificados a partir de la variable \texttt{number}.
+
+\subsection{Construcción de la variable tiempo de resolución}
+La variable \texttt{tiempo\_resolucion\_horas} se calculó a partir de la diferencia entre la fecha de resolución y la fecha de apertura del incidente.
+\begin{equation}
+\text{tiempo\_resolucion\_horas} = \frac{\text{resolved\_at} - \text{opened\_at}}{\text{horas}}
+\end{equation}
+Esta variable mide el tiempo transcurrido desde el registro inicial del incidente hasta su resolución, expresado en horas.
+
+\subsection{Población y muestra}
+La población de estudio estuvo conformada por los incidentes informáticos únicos obtenidos luego de consolidar el conjunto original mediante la variable \texttt{number}.
+\begin{equation}
+N = 24\,918
+\end{equation}
+Para determinar el tamaño de muestra se aplicó la fórmula para poblaciones finitas:
+\begin{equation}
+n = \frac{N Z^2 p q}{e^2(N-1)+Z^2pq}
+\end{equation}
+Donde $N$ representa el tamaño de la población, $Z$ el valor asociado al nivel de confianza, $p$ la probabilidad esperada, $q$ la probabilidad complementaria y $e$ el margen de error permitido. Para el cálculo se consideraron los valores $N=24\,918$, $Z=1,96$, $p=0,50$, $q=0,50$ y $e=0,05$, obteniéndose una muestra mínima aproximada de $n=379$. Con fines prácticos se trabajó con una muestra final de $n=400$.
+
+\subsection{Muestreo aleatorio simple}
+La selección de la muestra se realizó mediante muestreo aleatorio simple. Este procedimiento permite que todos los incidentes informáticos únicos tengan la misma probabilidad de ser seleccionados para formar parte de la muestra.
+\begin{equation}
+M = \{i_1, i_2, i_3, \ldots, i_{400}\}
+\end{equation}
+Donde $M$ representa la muestra seleccionada y cada $i$ corresponde a un incidente informático único elegido aleatoriamente desde la población.
+
+\subsection{Instrumentos y herramientas de procesamiento}
+Para el desarrollo del trabajo se utilizaron fuentes de datos y herramientas computacionales. Los recursos utilizados fueron el conjunto \textit{Incident management process enriched event log}, el archivo original en formato Excel, el archivo \texttt{incidentes\_unicos.csv}, el lenguaje Python, la librería \texttt{pandas}, Microsoft Excel, scripts de consolidación, script de cálculo muestral y la terminal o consola de comandos.
+
+\subsection{Variables de estudio}
+La Tabla \ref{tab:variables} presenta las variables seleccionadas para el análisis estadístico. Esta tabla permite justificar la naturaleza de cada variable y delimitar los procedimientos estadísticos aplicados en los resultados.
+\begin{table}[H]
+\centering
+\caption{Variables seleccionadas para el análisis estadístico.}
+\label{tab:variables}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.1cm} >{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{1.7cm} >{\RaggedRight\arraybackslash}p{1.2cm} X}
+\toprule
+\textbf{Variable} & \textbf{Tipo de variable} & \textbf{Escala} & \textbf{n} & \textbf{Descripción} \\
+\midrule
+\texttt{priority} & Cualitativa ordinal & Ordinal & 400 & Nivel de prioridad asignado al incidente informático. \\
+\makecell[l]{\texttt{reassignment\_}\\\texttt{count}} & Cuantitativa discreta & Razón & 400 & Número de veces que el incidente fue reasignado durante su atención. \\
+\makecell[l]{\texttt{tiempo\_}\\\texttt{resolucion\_}\\\texttt{horas}} & Cuantitativa continua & Razón & 373 & Tiempo transcurrido entre la apertura y la resolución del incidente, expresado en horas. \\
+\bottomrule
+\end{tabularx}
+\fuente
+\end{table}
+
+La variable \texttt{priority} se analizó con los 400 incidentes de la muestra. La variable \texttt{reassignment\_count} también se trabajó con 400 registros, considerando que el valor cero representa ausencia de reasignaciones y, por tanto, es un dato válido. En el caso de \texttt{tiempo\_resolucion\_horas}, se utilizaron 373 registros válidos, debido a que 27 incidentes no contaban con fecha de resolución en \texttt{resolved\_at}.
+
+\subsection{Método de análisis de datos}
+El análisis se realizó mediante estadística descriptiva. Para \texttt{priority} se elaboró una tabla de frecuencia simple y un gráfico de barras. Para \texttt{reassignment\_count} se elaboró una tabla de frecuencia, un gráfico de barras y una tabla de medidas de resumen. Para \texttt{tiempo\_resolucion\_horas} se elaboró una tabla de frecuencia agrupada por intervalos operativos, un gráfico de barras horizontal, un diagrama de caja y una tabla de medidas de resumen.
+
+Las medias geométrica y armónica fueron calculadas únicamente con valores positivos, porque la presencia de ceros impide su cálculo convencional. Asimismo, las medidas de forma incluyeron la asimetría y la curtosis de Fisher.
+
+\subsection{Trazabilidad del procesamiento de datos}
+Con la finalidad de garantizar la transparencia del procedimiento aplicado, los programas utilizados se organizaron en anexos siguiendo el orden real del procesamiento: primero la limpieza, consolidación y creación de la variable temporal; luego el cálculo muestral y la selección mediante muestreo aleatorio simple; finalmente, el análisis estadístico para generar tablas, gráficos y medidas. Esta organización permite verificar que los resultados provienen de un procedimiento reproducible.
+
+\section{RESULTADOS Y DISCUSIÓN}
+\subsection{Análisis de la variable \texttt{priority}}
+\textbf{Variable de estudio:} Prioridad del incidente informático.\\
+\textbf{Tipo de variable:} Cualitativa ordinal.\\
+\textbf{Unidad de análisis:} Incidente informático único.\\
+\textbf{Tamaño de análisis:} 400 incidentes.\\
+\textbf{Referencia del procesamiento:} Ver Anexo C.
+
+La variable \texttt{priority} representa el nivel de atención asignado a cada incidente informático dentro del sistema de gestión TI. Al tratarse de una variable cualitativa ordinal, su análisis se realizó mediante frecuencias absolutas, frecuencias acumuladas, frecuencias relativas y porcentajes. En la Tabla \ref{tab:priority} se muestra la distribución de los incidentes según su prioridad.
+
+\begin{table}[H]
+\centering
+\caption{Distribución de incidentes según prioridad.}
+\label{tab:priority}
+\small
+\begin{tabular}{p{3.2cm} r r r r r r}
+\toprule
+\textbf{Prioridad} & \textbf{$f_i$} & \textbf{$F_i$} & \textbf{$h_i$} & \textbf{$H_i$} & \textbf{$h_i\%$} & \textbf{$H_i\%$} \\
+\midrule
+Crítica & 4 & 4 & 0,0100 & 0,0100 & 1,00 & 1,00 \\
+Alta & 7 & 11 & 0,0175 & 0,0275 & 1,75 & 2,75 \\
+Moderada & 377 & 388 & 0,9425 & 0,9700 & 94,25 & 97,00 \\
+Baja & 12 & 400 & 0,0300 & 1,0000 & 3,00 & 100,00 \\
+\textbf{Total} & 400 & -- & 1 & -- & 100 & -- \\
+\bottomrule
+\end{tabular}
+\fuente
+\end{table}
+
+La Tabla \ref{tab:priority} evidencia que la prioridad moderada concentra la mayor proporción de incidentes de la muestra. Esto indica que la mayoría de los casos registrados no corresponde a niveles extremos de criticidad, sino a situaciones de atención intermedia. Las prioridades crítica y alta presentan frecuencias reducidas, lo cual sugiere que los incidentes de mayor severidad fueron menos frecuentes dentro de la muestra analizada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/fig_priority.png}
+\caption{Distribución de incidentes según prioridad.}
+\label{fig:priority}
+\end{figure}
+
+La Figura \ref{fig:priority} complementa visualmente la información de la Tabla \ref{tab:priority}. Se observa una concentración dominante en la categoría moderada, mientras que las categorías crítica, alta y baja aparecen con menor frecuencia. El uso de colores diferenciados facilita la comparación visual entre niveles de prioridad.
+
+\subsection{Análisis de la variable \texttt{reassignment\_count}}
+\textbf{Variable de estudio:} Número de reasignaciones del incidente.\\
+\textbf{Tipo de variable:} Cuantitativa discreta.\\
+\textbf{Unidad de análisis:} Incidente informático único.\\
+\textbf{Tamaño de análisis:} 400 incidentes.\\
+\textbf{Referencia del procesamiento:} Ver Anexo C.
+
+La variable \texttt{reassignment\_count} representa el número de veces que un incidente fue reasignado durante su proceso de atención. En esta variable, el valor cero no representa un dato nulo, sino que indica que el incidente no fue reasignado. La Tabla \ref{tab:reassignment} presenta la distribución de frecuencias de esta variable.
+
+\begin{table}[H]
+\centering
+\caption{Distribución de incidentes según número de reasignaciones.}
+\label{tab:reassignment}
+\small
+\begin{tabular}{p{3.2cm} r r r r r r}
+\toprule
+\textbf{Reasignaciones} & \textbf{$f_i$} & \textbf{$F_i$} & \textbf{$h_i$} & \textbf{$H_i$} & \textbf{$h_i\%$} & \textbf{$H_i\%$} \\
+\midrule
+0.0 & 230 & 230 & 0,5750 & 0,5750 & 57,50 & 57,50 \\
+1.0 & 105 & 335 & 0,2625 & 0,8375 & 26,25 & 83,75 \\
+2.0 & 33 & 368 & 0,0825 & 0,9200 & 8,25 & 92,00 \\
+3.0 & 13 & 381 & 0,0325 & 0,9525 & 3,25 & 95,25 \\
+4.0 & 9 & 390 & 0,0225 & 0,9750 & 2,25 & 97,50 \\
+5.0 & 7 & 397 & 0,0175 & 0,9925 & 1,75 & 99,25 \\
+7.0 & 1 & 398 & 0,0025 & 0,9950 & 0,25 & 99,50 \\
+10.0 & 1 & 399 & 0,0025 & 0,9975 & 0,25 & 99,75 \\
+13.0 & 1 & 400 & 0,0025 & 1,0000 & 0,25 & 100,00 \\
+\textbf{Total} & 400 & -- & 1 & -- & 100 & -- \\
+\bottomrule
+\end{tabular}
+\fuente
+\end{table}
+
+La Tabla \ref{tab:reassignment} muestra que la mayor parte de incidentes no presentó reasignaciones. Esto sugiere que una proporción importante de casos fue atendida sin necesidad de ser derivada a otros grupos o responsables. Sin embargo, también se observan incidentes con varias reasignaciones, lo que puede reflejar mayor complejidad en la atención, errores de clasificación inicial o necesidad de intervención de más de un equipo técnico.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figuras/fig_reassignment.png}
+\caption{Distribución del número de reasignaciones.}
+\label{fig:reassignment}
+\end{figure}
+
+La Figura \ref{fig:reassignment} confirma la concentración de casos en valores bajos de reasignación. El valor cero presenta la mayor frecuencia, seguido por una reasignación. A medida que aumenta el número de reasignaciones, la frecuencia disminuye, lo cual evidencia una distribución asimétrica hacia la derecha.
+
+\begin{table}[H]
+\centering
+\caption{Medidas de resumen y forma de \texttt{reassignment\_count}.}
+\label{tab:re_stats}
+\small
+\begin{tabular}{p{8.5cm} r}
+\toprule
+\textbf{Medida} & \textbf{Valor} \\
+\midrule
+Número de datos & 400 \\
+Número de valores positivos & 170 \\
+Media aritmética & 0,78 \\
+Mediana & 0,00 \\
+Moda & 0,00 \\
+Mínimo & 0,00 \\
+Máximo & 13,00 \\
+Media geométrica (positivos) & 1,49 \\
+Media armónica (positivos) & 1,31 \\
+Varianza muestral & 1,88 \\
+Desviación estándar & 1,37 \\
+Coeficiente de variación (\%) & 176,24 \\
+Asimetría & 3,70 \\
+Curtosis & 22,03 \\
+\bottomrule
+\end{tabular}
+\fuente
+\anotatabla{La media geométrica y la media armónica se calcularon solo con valores positivos, debido a que la variable contiene ceros.}
+\end{table}
+
+La Tabla \ref{tab:re_stats} muestra que la media de reasignaciones es baja en relación con el máximo observado. La mediana y la moda son iguales a cero, lo que confirma que la mayoría de incidentes no fue reasignada. El coeficiente de variación es elevado, lo cual indica alta variabilidad relativa. Además, la asimetría positiva y la curtosis elevada reflejan una distribución concentrada en valores bajos, pero con algunos casos extremos de mayor reasignación.
+
+\subsection{Análisis de la variable \texttt{tiempo\_resolucion\_horas}}
+\textbf{Variable de estudio:} Tiempo de resolución del incidente.\\
+\textbf{Tipo de variable:} Cuantitativa continua.\\
+\textbf{Unidad de análisis:} Incidente informático único con fecha de apertura y resolución válida.\\
+\textbf{Tamaño de análisis:} 373 incidentes válidos.\\
+\textbf{Referencia del procesamiento:} Ver Anexo C.
+
+La variable \texttt{tiempo\_resolucion\_horas} representa el tiempo transcurrido entre la apertura y la resolución del incidente. Para esta variable se trabajó con 373 registros válidos, debido a que 27 incidentes de la muestra no presentaban fecha de resolución en \texttt{resolved\_at}. La Tabla \ref{tab:time} organiza los tiempos de resolución mediante intervalos operativos expresados en horas.
+
+\begin{table}[H]
+\centering
+\caption{Distribución del tiempo de resolución de incidentes.}
+\label{tab:time}
+\small
+\begin{tabular}{p{2.7cm} c r r r r r r}
+\toprule
+\textbf{Intervalo (horas)} & \textbf{$X_i$} & \textbf{$f_i$} & \textbf{$F_i$} & \textbf{$h_i$} & \textbf{$H_i$} & \textbf{$h_i\%$} & \textbf{$H_i\%$} \\
+\midrule
+0 - 1 & 0,5 & 114 & 114 & 0,3056 & 0,3056 & 30,56 & 30,56 \\
+1 - 8 & 4,5 & 53 & 167 & 0,1421 & 0,4477 & 14,21 & 44,77 \\
+8 - 24 & 16,0 & 26 & 193 & 0,0697 & 0,5174 & 6,97 & 51,74 \\
+24 - 72 & 48,0 & 58 & 251 & 0,1555 & 0,6729 & 15,55 & 67,29 \\
+72 - 168 & 120,0 & 49 & 300 & 0,1314 & 0,8043 & 13,14 & 80,43 \\
+168 - 336 & 252,0 & 38 & 338 & 0,1019 & 0,9062 & 10,19 & 90,62 \\
+336 - 720 & 528,0 & 20 & 358 & 0,0536 & 0,9598 & 5,36 & 95,98 \\
+Más de 720 & -- & 15 & 373 & 0,0402 & 1,0000 & 4,02 & 100,00 \\
+\textbf{Total} & -- & 373 & -- & 1 & -- & 100 & -- \\
+\bottomrule
+\end{tabular}
+\fuente
+\end{table}
+
+La Tabla \ref{tab:time} permite observar cómo se distribuyen los tiempos de resolución dentro de la muestra válida. Los intervalos iniciales concentran una parte importante de los incidentes, lo que indica que muchos casos fueron resueltos en periodos cortos. Sin embargo, también existen incidentes con tiempos superiores a 720 horas, lo que refleja la presencia de casos prolongados y una distribución con valores extremos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/fig_tiempo.png}
+\caption{Distribución del tiempo de resolución por intervalos.}
+\label{fig:time}
+\end{figure}
+
+La Figura \ref{fig:time} muestra la distribución del tiempo de resolución mediante barras horizontales diferenciadas por color. Este gráfico permite comparar con mayor claridad los intervalos de duración. Se aprecia que los incidentes con resolución menor a una hora son frecuentes, aunque también existen grupos relevantes entre 24 y 168 horas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figuras/fig_tiempo_boxplot.png}
+\caption{Diagrama de caja del tiempo de resolución.}
+\label{fig:time_box}
+\end{figure}
+
+La Figura \ref{fig:time_box} evidencia la presencia de valores extremos en el tiempo de resolución. La distancia entre la mediana y los valores máximos indica una distribución fuertemente asimétrica, donde pocos incidentes presentan tiempos de resolución considerablemente mayores que el resto.
+
+\begin{table}[H]
+\centering
+\caption{Medidas de resumen y forma de \texttt{tiempo\_resolucion\_horas}.}
+\label{tab:time_stats}
+\small
+\begin{tabular}{p{8.5cm} r}
+\toprule
+\textbf{Medida} & \textbf{Valor} \\
+\midrule
+Número de datos & 373 \\
+Número de valores positivos & 372 \\
+Media aritmética & 164,88 \\
+Mediana & 23,03 \\
+Moda & 0,08 \\
+Mínimo & 0,00 \\
+Máximo & 6 029,78 \\
+Media geométrica (positivos) & 8,87 \\
+Media armónica (positivos) & 0,30 \\
+Varianza muestral & 295 422,49 \\
+Desviación estándar & 543,53 \\
+Coeficiente de variación (\%) & 329,65 \\
+Asimetría & 6,94 \\
+Curtosis & 57,83 \\
+\bottomrule
+\end{tabular}
+\fuente
+\anotatabla{La media geométrica y la media armónica se calcularon solo con valores positivos, debido a que la variable contiene un valor igual a cero.}
+\end{table}
+
+La Tabla \ref{tab:time_stats} muestra que la media del tiempo de resolución es mayor que la mediana, lo cual confirma la influencia de valores extremos altos. El coeficiente de variación es elevado, evidenciando una fuerte dispersión relativa. Asimismo, la asimetría positiva y la curtosis elevada indican que la distribución presenta concentración en valores bajos y una cola larga hacia tiempos de resolución muy altos.
+
+\section{CONCLUSIONES}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Se consolidó el conjunto de datos original para trabajar con incidentes informáticos únicos, evitando duplicidades generadas por múltiples eventos de un mismo incidente.
+    \item La muestra final estuvo conformada por 400 incidentes informáticos únicos. Para la variable \texttt{tiempo\_resolucion\_horas} se trabajó con 373 casos válidos debido a registros sin fecha de resolución.
+    \item La variable \texttt{priority} evidenció una alta concentración de incidentes con prioridad moderada, mientras que las prioridades crítica y alta presentaron menor frecuencia.
+    \item La variable \texttt{reassignment\_count} presentó predominio del valor cero, lo que indica que la mayoría de incidentes no fue reasignada durante su atención.
+    \item El tiempo de resolución mostró alta variabilidad, con presencia de valores extremos que incrementaron la media y generaron una distribución asimétrica hacia la derecha.
+\end{enumerate}
+
+\section{RECOMENDACIONES}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Mantener la consolidación por incidente único antes de cualquier análisis estadístico, debido a que el conjunto original contiene múltiples eventos por cada incidente.
+    \item Revisar los registros sin fecha de resolución antes de construir variables temporales, para evitar cálculos inválidos o interpretaciones incorrectas.
+    \item Complementar el análisis descriptivo con variables adicionales del conjunto de datos, como impacto, urgencia o cumplimiento de SLA, en futuras etapas del estudio.
+    \item Utilizar gráficos y tablas con interpretación textual, evitando presentar resultados numéricos sin análisis.
+\end{enumerate}
+
+\section{REFERENCIAS}
+\begin{hangparas}{1.27cm}{1}
+Amaral, C., Fantinato, M., \& Peres, S. (2019). \textit{Incident management process enriched event log} [Conjunto de datos]. UCI Machine Learning Repository. https://doi.org/10.24432/C57S4H
+
+Cichonski, P., Millar, T., Grance, T., \& Scarfone, K. (2012). \textit{Computer security incident handling guide} (NIST Special Publication 800-61 Rev. 2). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-61r2
+
+IBM. (s. f.). \textit{What is incident management?} IBM Think. https://www.ibm.com/think/topics/incident-management
+
+NIST/SEMATECH. (s. f.). \textit{e-Handbook of Statistical Methods}. National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+
+OpenStax. (2023a). \textit{Measures of the center of the data}. En \textit{Introductory Statistics 2e}. Rice University. https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data
+
+OpenStax. (2023b). \textit{Measures of the spread of the data}. En \textit{Introductory Statistics 2e}. Rice University. https://openstax.org/books/introductory-statistics-2e/pages/2-7-measures-of-the-spread-of-the-data
+
+ServiceNow. (2025). \textit{Define priority lookup rules}. ServiceNow Documentation. https://www.servicenow.com/docs/r/it-service-management/incident-management/def-prio-lookup-rules.html
+\end{hangparas}
+
+\appendix
+\section*{ANEXOS}
+\addcontentsline{toc}{section}{ANEXOS}
+
+\section{Código Python para limpieza, consolidación y creación de la variable temporal}
+Este anexo contiene el código utilizado para transformar el registro original de eventos en una base de incidentes únicos y construir la variable \texttt{tiempo\_resolucion\_horas}.
+\lstinputlisting[style=pythonstyle]{01_limpieza_consolidacion_tiempo.py}
+
+\section{Código Python para cálculo de muestra y muestreo aleatorio simple}
+Este anexo contiene el código utilizado para calcular el tamaño de muestra mediante la fórmula para poblaciones finitas y extraer la muestra aleatoria simple.
+\lstinputlisting[style=pythonstyle]{02_calculo_muestra_muestreo_simple.py}
+
+\section{Código Python para el análisis estadístico}
+Este anexo contiene el código utilizado para generar tablas de frecuencia, medidas de resumen, medidas de forma y gráficos.
+\lstinputlisting[style=pythonstyle]{03_analisis_estadistico.py}
+
+\section{Relación de archivos digitales utilizados}
+Los archivos digitales utilizados y generados para el informe se incluyen en el paquete comprimido adjunto. Estos archivos permiten reproducir el procesamiento de datos y verificar la trazabilidad del análisis.
+
+\begin{table}[H]
+\centering
+\caption*{Anexo D. Archivos incluidos para reproducibilidad.}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\ttfamily\scriptsize\RaggedRight\arraybackslash}p{6.5cm} X}
+\toprule
+\textbf{Archivo} & \textbf{Descripción} \\
+\midrule
+muestra\_aleatoria\_simple\_400.csv & Base de datos de la muestra final utilizada para el análisis estadístico. \\
+01\_limpieza\_consolidacion\_tiempo.py & Código para consolidar incidentes únicos y construir la variable \texttt{tiempo\_resolucion\_horas}. \\
+02\_calculo\_muestra\_muestreo\_simple.py & Código para calcular el tamaño de muestra y aplicar muestreo aleatorio simple. \\
+03\_analisis\_estadistico.py & Código para generar tablas de frecuencia, medidas de resumen, medidas de forma y gráficos. \\
+figuras/ & Carpeta con los gráficos generados para el informe. \\
+informe\_incidentes\_ti\_CIUNAS\_v3.tex & Archivo fuente en LaTeX del informe. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
